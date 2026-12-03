@@ -1,86 +1,50 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const activitiesList = document.getElementById("activities-list");
-  const activitySelect = document.getElementById("activity");
-  const signupForm = document.getElementById("signup-form");
-  const messageDiv = document.getElementById("message");
+  const button = document.getElementById("generate");
+  const card = document.getElementById("expression-card");
+  const details = document.getElementById("expression-details");
+  const status = document.getElementById("status");
+  let previous = null;
 
-  // Function to fetch activities from API
-  async function fetchActivities() {
+  try {
+    previous = sessionStorage.getItem("previous-expression");
+  } catch {
+    // The generator still works when browser storage is unavailable.
+  }
+
+  async function fetchExpression() {
+    button.disabled = true;
+    card.setAttribute("aria-busy", "true");
+    status.hidden = false;
+    status.textContent = "Loading an expression…";
+
     try {
-      const response = await fetch("/activities");
-      const activities = await response.json();
+      const query = previous ? `?previous=${encodeURIComponent(previous)}` : "";
+      const response = await fetch(`/expressions/random${query}`, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("Unable to load an expression");
+      }
+      const entry = await response.json();
 
-      // Clear loading message
-      activitiesList.innerHTML = "";
-
-      // Populate activities list
-      Object.entries(activities).forEach(([name, details]) => {
-        const activityCard = document.createElement("div");
-        activityCard.className = "activity-card";
-
-        const spotsLeft = details.max_participants - details.participants.length;
-
-        activityCard.innerHTML = `
-          <h4>${name}</h4>
-          <p>${details.description}</p>
-          <p><strong>Schedule:</strong> ${details.schedule}</p>
-          <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
-        `;
-
-        activitiesList.appendChild(activityCard);
-
-        // Add option to select dropdown
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        activitySelect.appendChild(option);
-      });
-    } catch (error) {
-      activitiesList.innerHTML = "<p>Failed to load activities. Please try again later.</p>";
-      console.error("Error fetching activities:", error);
+      for (const field of ["language", "expression", "meaning", "explanation", "severity"]) {
+        document.getElementById(field).textContent = entry[field];
+      }
+      document.getElementById("expression").lang = entry.language_code;
+      previous = entry.id;
+      try {
+        sessionStorage.setItem("previous-expression", previous);
+      } catch {
+        // Keep the previous expression in memory if storage is blocked.
+      }
+      details.hidden = false;
+      status.hidden = true;
+    } catch {
+      status.textContent = "Could not load an expression. Please try again.";
+    } finally {
+      button.disabled = false;
+      card.setAttribute("aria-busy", "false");
     }
   }
 
-  // Handle form submission
-  signupForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value;
-    const activity = document.getElementById("activity").value;
-
-    try {
-      const response = await fetch(
-        `/activities/${encodeURIComponent(activity)}/signup?email=${encodeURIComponent(email)}`,
-        {
-          method: "POST",
-        }
-      );
-
-      const result = await response.json();
-
-      if (response.ok) {
-        messageDiv.textContent = result.message;
-        messageDiv.className = "success";
-        signupForm.reset();
-      } else {
-        messageDiv.textContent = result.detail || "An error occurred";
-        messageDiv.className = "error";
-      }
-
-      messageDiv.classList.remove("hidden");
-
-      // Hide message after 5 seconds
-      setTimeout(() => {
-        messageDiv.classList.add("hidden");
-      }, 5000);
-    } catch (error) {
-      messageDiv.textContent = "Failed to sign up. Please try again.";
-      messageDiv.className = "error";
-      messageDiv.classList.remove("hidden");
-      console.error("Error signing up:", error);
-    }
-  });
-
-  // Initialize app
-  fetchActivities();
+  button.addEventListener("click", fetchExpression);
+  fetchExpression();
 });

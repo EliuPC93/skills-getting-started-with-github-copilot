@@ -3,46 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mergington High School Activities</title>
+    <title>Multilingual Bad Words Generator</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header>
-      <h1>Mergington High School</h1>
-      <h2>Extracurricular Activities</h2>
+      <h1>Multilingual Bad Words Generator</h1>
+      <p>A little language learning, a little bad language.</p>
     </header>
 
     <main>
-      <section id="activities-container">
-        <h3>Available Activities</h3>
-        <div id="activities-list">
-          <!-- Activities will be loaded here -->
-          <p>Loading activities...</p>
-        </div>
-      </section>
+      <section aria-labelledby="generator-title">
+        <h2 id="generator-title">Learn a new expression</h2>
+        <p>Refresh the page or hit the button for a random expression in another language, explained in English.</p>
+        <p class="notice">Contains profanity. For learning, not insulting people. Severity varies by region and context; avoid these expressions in polite or formal settings.</p>
 
-      <section id="signup-container">
-        <h3>Sign Up for an Activity</h3>
-        <form id="signup-form">
-          <div class="form-group">
-            <label for="email">Student Email:</label>
-            <input type="email" id="email" required placeholder="your-email@mergington.edu" />
-          </div>
-          <div class="form-group">
-            <label for="activity">Select Activity:</label>
-            <select id="activity" required>
-              <option value="">-- Select an activity --</option>
-              <!-- Activity options will be loaded here -->
-            </select>
-          </div>
-          <button type="submit">Sign Up</button>
-        </form>
-        <div id="message" class="hidden"></div>
+        <div id="expression-card" aria-live="polite" aria-atomic="true" aria-busy="true">
+          <p id="status" role="status">Loading an expression…</p>
+          <article id="expression-details" hidden>
+            <p id="language"></p>
+            <h3 id="expression"></h3>
+            <p><strong>English meaning:</strong> <span id="meaning"></span></p>
+            <p id="explanation"></p>
+            <p><strong>Severity:</strong> <span id="severity"></span></p>
+          </article>
+        </div>
+        <button id="generate" type="button" disabled>Give me another expression</button>
+        <noscript><p>Enable JavaScript to load expressions, or visit the <a href="/expressions/random">random expression API</a>.</p></noscript>
       </section>
     </main>
 
     <footer>
-      <p>&copy; 2023 Mergington High School</p>
+      <p>Learn the language. Read the room.</p>
     </footer>
 
     <script src="app.js"></script>
